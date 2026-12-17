@@ -1,0 +1,12 @@
+{
+  "name": "grzlz-design",
+  "owner": { "name": "grzlz" },
+  "description": "Skills that teach Claude what design words mean.",
+  "plugins": [
+    {
+      "name": "design-vocabulary",
+      "source": "./",
+      "description": "Design words with a specific meaning: minimalist, radical new design and infographic website."
+    }
+  ]
+}
