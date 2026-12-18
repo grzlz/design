@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lending Shed</title>
+<meta name="description" content="A neighborhood tool library. Members borrow tools instead of buying them.">
+<style>
+  :root {
+    --ground: #f7f3e8;
+    --ink: #45433a;
+    --soft: #69665a;
+    --line: #e3ddcb;
+    --edge: #8b8570;
+    --tool: #c3c7b1;
+    --sage: #4f5a43;
+    --wash: #e6e7d7;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 1.0625rem/1.65 Seravek, "Gill Sans Nova", Candara, Calibri, Ubuntu, "Noto Sans", "Source Sans Pro", sans-serif;
+  }
+  .page { max-width: 56rem; margin: 0 auto; padding: 0 2rem; }
+  a { color: inherit; text-decoration-color: var(--edge); text-decoration-thickness: 1px; text-underline-offset: .3em; }
+  a:hover { color: var(--sage); text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; border-radius: 3px; }
+  h1, h2, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; padding-top: 1.5rem; }
+  header nav { display: flex; gap: 1.75rem; }
+  header a { display: inline-block; padding: .55rem 0; text-decoration: none; }
+  header nav a { color: var(--soft); }
+
+  .intro { padding: 6rem 0 5.5rem; }
+  h1 { font-size: 2rem; font-weight: 400; line-height: 1.3; max-width: 25ch; text-wrap: balance; }
+  .intro p { margin-top: 1.25rem; max-width: 35rem; color: var(--soft); }
+  .intro p + p { color: var(--ink); }
+
+  h2 { font-size: 1.25rem; font-weight: 400; line-height: 1.4; }
+  section + section { border-top: 1px solid var(--line); }
+
+  .board { padding: 3rem 0 5rem; }
+  .board-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; }
+  .filter { display: flex; gap: 1.5rem; }
+  .filter button {
+    font: inherit; color: var(--soft); background: none; border: 0; padding: .5rem 0; cursor: pointer;
+    text-decoration: underline transparent 1px; text-underline-offset: .4em;
+  }
+  .filter button:hover { color: var(--ink); }
+  .filter button[aria-pressed="true"] { color: var(--ink); text-decoration-color: var(--edge); }
+  .key { color: var(--soft); max-width: 35rem; margin-top: .25rem; }
+
+  .tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem 1.5rem; margin-top: 3rem; }
+  .tools svg {
+    display: block; width: 5.5rem; height: 5.5rem; margin-bottom: 1rem; overflow: visible;
+    fill: var(--tool); fill-rule: evenodd; stroke: none;
+  }
+  .tools .out svg { fill: none; stroke: #a39d88; stroke-width: 1.1; stroke-dasharray: 2.5 2.5; }
+  .tools span { display: block; line-height: 1.45; }
+  .tools .status { color: var(--sage); font-size: .9375rem; }
+  .tools .out .status { color: var(--soft); }
+
+  .how, .join { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem 3rem; padding: 3rem 0 5rem; }
+  .how li { max-width: 33rem; }
+  .how li + li { margin-top: 1.1rem; }
+
+  .join p { max-width: 33rem; }
+  form { margin-top: 2rem; max-width: 24rem; }
+  label { display: block; margin-bottom: .3rem; }
+  .field + .field { margin-top: 1.25rem; }
+  input {
+    width: 100%; min-height: 2.875rem; padding: .5rem .8rem; font: inherit; color: inherit;
+    background: #fcfaf3; border: 1px solid var(--edge); border-radius: 4px;
+  }
+  input:focus-visible { outline-offset: 1px; border-radius: 4px; }
+  .error { font-size: .9375rem; color: #85503c; margin-top: .35rem; }
+  form button {
+    margin-top: 1.75rem; min-height: 2.875rem; padding: .5rem 1.4rem; font: inherit; color: #3b4432; cursor: pointer;
+    background: var(--wash); border: 1px solid #8a9179; border-radius: 4px;
+  }
+  form button:hover { background: #dcdfca; }
+  #done { margin-top: 2rem; }
+  #done:focus { outline: none; }
+
+  footer { border-top: 1px solid var(--line); padding: 1.75rem 0 3.5rem; color: var(--soft); font-size: .9375rem; }
+
+  @media (max-width: 44rem) {
+    .page { padding: 0 1.375rem; }
+    .intro { padding: 3.5rem 0; }
+    h1 { font-size: 1.75rem; }
+    .board { padding: 2.25rem 0 3.5rem; }
+    .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.25rem; margin-top: 2.25rem; }
+    .tools svg { width: 4.75rem; height: 4.75rem; }
+    .how, .join { grid-template-columns: minmax(0, 1fr); padding: 2.25rem 0 3.5rem; }
+    form { max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="hammer" viewBox="0 0 96 96"><path d="M24 16h6v18h-6zM30 18h26v14H30zM56 18c10 0 18 4 22 13c-7-4-14-4-22-1zM39 32h9v50a3 3 0 0 1-3 3h-3a3 3 0 0 1-3-3z"/></symbol>
+  <symbol id="saw" viewBox="0 0 96 96"><path d="M8 42L64 34V62L9 49zM64 32h14a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H64zM71 42v14h7V42z"/></symbol>
+  <symbol id="drill" viewBox="0 0 96 96"><path d="M4 34h12v3H4zM16 29h9v13h-9zM25 24h43a9 9 0 0 1 9 9v5a9 9 0 0 1-9 9H25zM54 47h14l4 21H58zM51 68h28v12H51z"/></symbol>
+  <symbol id="ladder" viewBox="0 0 96 96"><path d="M31 8h5v80h-5zM60 8h5v80h-5zM36 18h24v4H36zM36 32h24v4H36zM36 46h24v4H36zM36 60h24v4H36zM36 74h24v4H36z"/></symbol>
+  <symbol id="level" viewBox="0 0 96 96"><path d="M8 39h80v18H8zM39 43h18v10H39zM16 48a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM72 48a4 4 0 1 0 8 0a4 4 0 1 0-8 0z"/></symbol>
+  <symbol id="clamp" viewBox="0 0 96 96"><path d="M30 8h6v80h-6zM36 12h27v8H36zM36 54h27v8H36zM49 45h13v4H49zM53 49h5v5h-5zM53 62h5v12h-5zM50 74h11v12H50z"/></symbol>
+  <symbol id="spade" viewBox="0 0 96 96"><path d="M36 8h24v11H36zM41 12h14v3H41zM45 19h6v33h-6zM34 52h28v14c0 10-8 18-14 22c-6-4-14-12-14-22z"/></symbol>
+  <symbol id="rake" viewBox="0 0 96 96"><path d="M45 8h6v62h-6zM20 70h56v5H20zM20 75h4v12h-4zM33 75h4v12h-4zM46 75h4v12h-4zM59 75h4v12h-4zM72 75h4v12h-4z"/></symbol>
+  <symbol id="sander" viewBox="0 0 96 96"><path d="M37 22h22a6 6 0 0 1 6 6v6H31v-6a6 6 0 0 1 6-6zM35 34h26a9 9 0 0 1 9 9v19H26V43a9 9 0 0 1 9-9zM18 62h60v8H18z"/></symbol>
+  <symbol id="sawhorse" viewBox="0 0 96 96"><path d="M10 30h76v8H10zM22 38h7l-8 44h-7zM67 38h7l8 44h-7zM25 60h46v5H25z"/></symbol>
+  <symbol id="axe" viewBox="0 0 96 96"><path d="M47 10h8v77h-8zM47 18v20H38c-7 0-12 4-16 9V9c4 5 9 9 16 9z"/></symbol>
+  <symbol id="trowel" viewBox="0 0 96 96"><path d="M45 8h6a3 3 0 0 1 3 3v22H42V11a3 3 0 0 1 3-3zM46 33h4v12h-4zM31 45h34L48 88z"/></symbol>
+</svg>
+
+<div class="page">
+  <header>
+    <a href="#top" id="top">The Lending Shed</a>
+    <nav aria-label="Page">
+      <a href="#tools">Tools</a>
+      <a href="#how">How it works</a>
+      <a href="#join">Join</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>The tools you need twice a year, kept down the street.</h1>
+      <p>The Lending Shed is a neighborhood tool library. Members borrow what they need, use it for a week, and bring it back for the next person.</p>
+      <p><a href="#join">Become a member</a></p>
+    </section>
+
+    <section class="board" id="tools" aria-labelledby="tools-title">
+      <div class="board-top">
+        <h2 id="tools-title">On the wall today</h2>
+        <div class="filter" role="group" aria-label="Show tools" hidden>
+          <button type="button" data-show="all" aria-pressed="true">All tools</button>
+          <button type="button" data-show="in" aria-pressed="false">Available now</button>
+        </div>
+      </div>
+      <p class="key" aria-live="polite" id="key">A dashed outline means the tool is out with a neighbor.</p>
+
+      <ul class="tools">
+        <li><svg aria-hidden="true"><use href="#drill"/></svg><span>Cordless drill</span><span class="status">Available</span></li>
+        <li class="out"><svg aria-hidden="true"><use href="#ladder"/></svg><span>Extension ladder</span><span class="status">Out, back Thursday</span></li>
+        <li><svg aria-hidden="true"><use href="#saw"/></svg><span>Handsaw</span><span class="status">Available</span></li>
+        <li><svg aria-hidden="true"><use href="#hammer"/></svg><span>Claw hammer</span><span class="status">Available</span></li>
+        <li><svg aria-hidden="true"><use href="#level"/></svg><span>Spirit level</span><span class="status">Available</span></li>
+        <li><svg aria-hidden="true"><use href="#clamp"/></svg><span>Bar clamps, pair</span><span class="status">Available</span></li>
+        <li class="out"><svg aria-hidden="true"><use href="#sander"/></svg><span>Palm sander</span><span class="status">Out, back Saturday</span></li>
+        <li><svg aria-hidden="true"><use href="#sawhorse"/></svg><span>Sawhorses, pair</span><span class="status">Available</span></li>
+        <li><svg aria-hidden="true"><use href="#spade"/></svg><span>Garden spade</span><span class="status">Available</span></li>
+        <li class="out"><svg aria-hidden="true"><use href="#axe"/></svg><span>Splitting axe</span><span class="status">Out, back Sunday</span></li>
+        <li><svg aria-hidden="true"><use href="#rake"/></svg><span>Garden rake</span><span class="status">Available</span></li>
+        <li class="out"><svg aria-hidden="true"><use href="#trowel"/></svg><span>Pointing trowel</span><span class="status">Out, back Thursday</span></li>
+      </ul>
+    </section>
+
+    <section class="how" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        <li>Join once a year. Membership is $30 and covers your household.</li>
+        <li>Stop by the shed and take up to three tools home for a week.</li>
+        <li>Bring them back wiped down. If something broke, tell us and we will mend it.</li>
+      </ol>
+    </section>
+
+    <section class="join" id="join" aria-labelledby="join-title">
+      <h2 id="join-title">Join the shed</h2>
+      <div>
+        <p>Leave your name and email. You pay and pick up your card on your first visit.</p>
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+            <p class="error" id="name-error" hidden>Enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+            <p class="error" id="email-error" hidden>Enter an email address, like ana@example.com.</p>
+          </div>
+          <button type="submit">Join</button>
+        </form>
+        <p id="done" tabindex="-1" hidden></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Open Thursday evenings, Saturdays and Sundays.</footer>
+</div>
+
+<script>
+  const filter = document.querySelector('.filter');
+  const buttons = filter.querySelectorAll('button');
+  const tools = document.querySelectorAll('.tools li');
+  const key = document.getElementById('key');
+  const inCount = [...tools].filter(t => !t.classList.contains('out')).length;
+  const allText = key.textContent;
+
+  filter.hidden = false;
+  filter.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const onlyIn = button.dataset.show === 'in';
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    tools.forEach(t => { t.hidden = onlyIn && t.classList.contains('out'); });
+    key.textContent = onlyIn ? `${inCount} of ${tools.length} tools are here to take home.` : allText;
+  });
+
+  const form = document.getElementById('form');
+  const done = document.getElementById('done');
+  const fields = [...form.querySelectorAll('input')];
+
+  function check(input) {
+    const ok = input.value.trim() !== '' && input.validity.valid;
+    input.setAttribute('aria-invalid', String(!ok));
+    document.getElementById(input.id + '-error').hidden = ok;
+    return ok;
+  }
+  fields.forEach(f => f.addEventListener('input', () => {
+    if (f.getAttribute('aria-invalid') === 'true') check(f);
+  }));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = fields.filter(f => !check(f));
+    if (bad.length) { bad[0].focus(); return; }
+    done.textContent = `Thank you, ${form.elements.name.value.trim()}. Your card will be waiting at the shed on your first visit.`;
+    form.hidden = true;
+    done.hidden = false;
+    done.focus();
+  });
+</script>
+</body>
+</html>

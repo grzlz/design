@@ -1,0 +1,26 @@
+[
+	{
+		"id": "minimalist",
+		"bg": "#f5f1e7",
+		"ink": "#3d3c31",
+		"accent": "#8f9a7c",
+		"with": "A cream page with small, calm type and pale tool icons.",
+		"without": "A pale page with a very large, heavy headline and dark green icons."
+	},
+	{
+		"id": "radical-new-design",
+		"bg": "#9bc3a6",
+		"ink": "#10261b",
+		"accent": "#f7c52b",
+		"with": "A sage page whose headline, \"Borrow the ladder\", is built from yellow folding rulers.",
+		"without": "A pink page with huge rounded type and large red tool drawings."
+	},
+	{
+		"id": "infographic-website",
+		"bg": "#ffc72c",
+		"ink": "#13291f",
+		"accent": "#13291f",
+		"with": "A yellow page that compares a drill used 4 days a year at home with one used 212 days at the library, day by day.",
+		"without": "A yellow page about one ladder that reached 34 homes, with a timeline of its loans."
+	}
+]

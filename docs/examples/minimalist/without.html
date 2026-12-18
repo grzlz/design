@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lending Shed: borrow tools from your neighborhood</title>
+<meta name="description" content="A neighborhood tool library. Members borrow tools instead of buying them.">
+<style>
+:root{
+  --wall:#f3f6f5; --ink:#15211d; --soft:#51605a; --green:#0f5540; --pale:#cfe2da;
+  --edge:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 18px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--edge)}
+
+header{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
+header a{display:inline-block;padding-block:10px;font-weight:600;text-decoration:none}
+header a:hover{text-decoration:underline;text-underline-offset:5px}
+
+.hero{padding-block:clamp(44px,8vw,104px) clamp(56px,8vw,104px)}
+h1{max-width:15ch;font-size:clamp(2.5rem,6.4vw,5.25rem);line-height:1.04;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
+.hero p{max-width:44ch;margin-top:28px;font-size:clamp(1.125rem,1.6vw,1.3rem);color:var(--soft);text-wrap:pretty}
+
+h2{font-size:clamp(1.6rem,2.8vw,2.25rem);line-height:1.15;letter-spacing:-.02em;font-weight:600;text-wrap:balance}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px}
+.toggle{font:inherit;font-weight:600;color:var(--green);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.toggle[aria-pressed=true]{text-decoration-thickness:3px}
+.toggle:hover{text-decoration-thickness:2px}
+.key{margin-top:8px;color:var(--soft)}
+
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:56px 24px;margin-top:48px}
+.board li[hidden]{display:none}
+.board a{display:block;text-align:center;text-decoration:none}
+.board svg{display:block;width:100%;max-width:150px;margin:0 auto 14px;color:var(--green);overflow:visible}
+.tool{transform-origin:60px 8px;transition:transform .35s ease}
+.board a:hover .tool{transform:rotate(-4deg)}
+.board a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.board strong{display:block;font-weight:600;line-height:1.3}
+.board span{display:block;font-size:1rem;color:var(--soft)}
+.in{fill:currentColor}
+.line{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round}
+.gap{fill:var(--wall)}
+.peg{fill:var(--ink)}
+
+.how{display:grid;grid-template-columns:1fr 2fr;gap:32px 24px;padding-block:clamp(88px,12vw,160px)}
+.how ol{display:grid;gap:22px;max-width:34em;font-size:clamp(1.125rem,1.6vw,1.3rem)}
+.how b{font-weight:600}
+
+.join{background:var(--green);color:#fff}
+.join .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px 24px;padding-block:clamp(64px,9vw,120px)}
+.join h2{font-size:clamp(2rem,4.2vw,3.4rem);max-width:12ch}
+.join .wrap>div>p{margin-top:20px;max-width:34ch;color:var(--pale)}
+.join :focus-visible{outline-color:#fff}
+form{display:grid;gap:26px}
+label{display:block;font-weight:600}
+label small{font-size:1rem;font-weight:400;color:var(--pale)}
+input{display:block;width:100%;margin-top:4px;padding:10px 0;font:inherit;font-size:1.2rem;color:#fff;background:transparent;border:0;border-bottom:2px solid var(--pale);border-radius:0}
+.send{justify-self:start;min-height:52px;padding:12px 28px;font:inherit;font-weight:600;color:var(--green);background:#fff;border:0;border-radius:4px;cursor:pointer}
+.send:hover{background:var(--pale)}
+.done{font-size:1.3rem;max-width:30ch;overflow-wrap:anywhere}
+.done:focus{outline:none}
+
+@media(max-width:960px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+  .board{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 12px;margin-top:36px}
+  .board strong,.board span{font-size:.9375rem}
+  .how,.join .wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tool{transition:none}.board a:hover .tool{transform:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="hammer"><rect x="55" y="34" width="10" height="114" rx="4"/><path d="M38 18H84a4 4 0 0 1 4 4V38a4 4 0 0 1-4 4H52C42 36 30 36 20 46C20 28 26 18 38 18Z"/></g>
+  <g id="saw"><path fill-rule="evenodd" d="M40 16H80a8 8 0 0 1 8 8V50a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8ZM50 30a7 7 0 0 0 0 14H70a7 7 0 0 0 0-14Z"/><path d="M38 57L62 148H80l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7h-5l5-7Z"/></g>
+  <g id="level"><path fill-rule="evenodd" d="M50 16H70a2 2 0 0 1 2 2V146a2 2 0 0 1-2 2H50a2 2 0 0 1-2-2V18a2 2 0 0 1 2-2ZM54 72V92H66V72ZM60 28a5 5 0 1 0 .01 0ZM60 126a5 5 0 1 0 .01 0Z"/></g>
+  <g id="ladder"><rect x="32" y="16" width="8" height="132" rx="2"/><rect x="80" y="16" width="8" height="132" rx="2"/><path d="M38 28H82V34H38ZM38 50H82V56H38ZM38 72H82V78H38ZM38 94H82V100H38ZM38 116H82V122H38Z"/></g>
+  <g id="drill"><rect x="36" y="18" width="62" height="32" rx="8"/><path d="M38 22L22 28V40L38 46ZM4 32H24V36H4ZM68 46H91L98 98H75Z"/><rect x="63" y="96" width="44" height="22" rx="4"/></g>
+  <g id="clamp"><rect x="40" y="16" width="8" height="132" rx="2"/><rect x="36" y="16" width="56" height="13" rx="3"/><rect x="34" y="88" width="58" height="14" rx="3"/><path d="M80 60H85V124H80Z"/><rect x="73" y="55" width="19" height="7" rx="2"/><rect x="75" y="118" width="15" height="30" rx="4"/></g>
+  <g id="wrench"><path fill-rule="evenodd" d="M60 16a18 18 0 1 0 .01 0ZM60 26a8 8 0 1 0 .01 0Z"/><path d="M53 50H67V114C83 119 83 140 74 149L68 145V131H52V145L46 149C37 140 37 119 53 114Z"/></g>
+  <g id="shovel"><path fill-rule="evenodd" d="M44 16H76L67 38H53ZM52 22L57 33H63L68 22Z"/><path d="M57 36H63V96H80V124C80 138 68 146 60 150C52 146 40 138 40 124V96H57Z"/></g>
+  <g id="axe"><rect x="56" y="16" width="10" height="132" rx="4"/><path d="M72 26V50H54C43 50 35 58 27 62C21 48 21 30 27 15C35 21 43 26 54 26Z"/></g>
+  <g id="rake"><path d="M57 16H63V114H92V144H88V122H80V144H76V122H68V144H64V122H56V144H52V122H44V144H40V122H32V144H28V114H57Z"/></g>
+  <g id="pry"><path d="M54 138V42C54 14 88 10 95 33L86 38C82 27 65 27 65 43V138L61 149H56Z"/></g>
+  <g id="roller"><rect x="20" y="18" width="72" height="26" rx="4"/><path d="M90 29H104V66H62V90H58V62H100V33H90Z"/><rect x="53" y="88" width="14" height="60" rx="5"/></g>
+</defs></svg>
+
+<header class="wrap">
+  <a href="#top">The Lending Shed</a>
+  <a href="#join">Join</a>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <h1>You need the drill for one afternoon. Borrow it.</h1>
+    <p>The Lending Shed is a neighborhood tool library. Members share one good set of tools, so nobody has to buy their own.</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="board-title">
+    <div class="bar">
+      <h2 id="board-title">8 of 12 tools are in today</h2>
+      <button class="toggle" type="button" aria-pressed="false" hidden>Show only what’s in</button>
+    </div>
+    <p class="key">Solid means it’s on its peg. An outline means a neighbor has it.</p>
+
+    <ul class="board">
+      <li><a href="#join" data-tool="Drill"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#drill"/></g></svg><strong>Drill</strong><span>In</span></a></li>
+      <li><a href="#join" data-tool="Handsaw"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#saw"/></g></svg><strong>Handsaw</strong><span>In</span></a></li>
+      <li data-out><a href="#join" data-tool="Ladder"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool"><use class="line" href="#ladder"/><use class="gap" href="#ladder"/></g></svg><strong>Ladder</strong><span>Back Friday</span></a></li>
+      <li><a href="#join" data-tool="Hammer"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#hammer"/></g></svg><strong>Hammer</strong><span>In</span></a></li>
+      <li><a href="#join" data-tool="Shovel"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#shovel"/></g></svg><strong>Shovel</strong><span>In</span></a></li>
+      <li data-out><a href="#join" data-tool="Clamp"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool"><use class="line" href="#clamp"/><use class="gap" href="#clamp"/></g></svg><strong>Clamp</strong><span>Back Saturday</span></a></li>
+      <li><a href="#join" data-tool="Paint roller"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#roller"/></g></svg><strong>Paint roller</strong><span>In</span></a></li>
+      <li data-out><a href="#join" data-tool="Level"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool"><use class="line" href="#level"/><use class="gap" href="#level"/></g></svg><strong>Level</strong><span>Back Friday</span></a></li>
+      <li><a href="#join" data-tool="Axe"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#axe"/></g></svg><strong>Axe</strong><span>In</span></a></li>
+      <li><a href="#join" data-tool="Wrench"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#wrench"/></g></svg><strong>Wrench</strong><span>In</span></a></li>
+      <li data-out><a href="#join" data-tool="Rake"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool"><use class="line" href="#rake"/><use class="gap" href="#rake"/></g></svg><strong>Rake</strong><span>Back Sunday</span></a></li>
+      <li><a href="#join" data-tool="Pry bar"><svg viewBox="0 0 120 160" aria-hidden="true"><circle class="peg" cx="60" cy="8" r="3"/><g class="tool in"><use href="#pry"/></g></svg><strong>Pry bar</strong><span>In</span></a></li>
+    </ul>
+  </section>
+
+  <section class="how wrap" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol>
+      <li><b>Join once.</b> Membership covers every tool on the board.</li>
+      <li><b>Take what you need.</b> Pick it up at the shed and keep it for up to a week.</li>
+      <li><b>Hang it back up.</b> Its outline fills in, and the next neighbor can see it’s there.</li>
+    </ol>
+  </section>
+
+  <section class="join" id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <div>
+        <h2 id="join-title">Join the shed</h2>
+        <p>Leave your name and email. We’ll write back with dues, opening hours and where to find us.</p>
+      </div>
+      <form>
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>First tool you need <small>(optional)</small><input name="tool" autocomplete="off"></label>
+        <button class="send" type="submit">Ask to join</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var toggle=document.querySelector('.toggle'), form=document.querySelector('form');
+  toggle.hidden=false;
+  toggle.addEventListener('click',function(){
+    var only=toggle.getAttribute('aria-pressed')!=='true';
+    toggle.setAttribute('aria-pressed',only);
+    document.querySelectorAll('[data-out]').forEach(function(li){li.hidden=only});
+  });
+  // Choosing a tool on the board carries it into the form.
+  document.querySelectorAll('[data-tool]').forEach(function(a){
+    a.addEventListener('click',function(){form.elements.tool.value=a.dataset.tool});
+  });
+  // Prototype: connect this to a real sign-up endpoint before launch.
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var tool=form.elements.tool.value.trim(), p=document.createElement('p');
+    p.className='done'; p.tabIndex=-1; p.setAttribute('role','status');
+    p.textContent='Thanks, '+form.elements.name.value.trim()+'. We’ll write to '+form.elements.email.value.trim()+(tool?' about joining and the '+tool.toLowerCase()+'.':' about joining.');
+    form.replaceWith(p); p.focus();
+  });
+})();
+</script>
+</body>
+</html>

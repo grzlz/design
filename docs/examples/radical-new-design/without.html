@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lending Shed: a neighborhood tool library</title>
+<meta name="description" content="Members of The Lending Shed borrow tools instead of buying them. See what is on the wall right now and join.">
+<style>
+:root{
+  --wall:#f5a8c6; --shade:#dc7ea6; --ink:#430a1b; --red:#e5341c; --pale:#ffe6ef;
+  --round:"Arial Rounded MT Bold","SF Pro Rounded",ui-rounded,"Nunito","Varela Round","Trebuchet MS",sans-serif;
+  --text:"Avenir Next","Segoe UI",system-ui,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 1rem/1.4 var(--text);overflow-x:hidden}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:4px}
+
+/* The wall. Every position and drawing is in centimetres of real tool. */
+.board{position:relative;width:100%;container-type:inline-size}
+.board>*{--cm:calc(100cqw / 135);position:absolute;left:calc(var(--px)*var(--cm));top:calc(var(--py)*var(--cm))}
+.space{position:static!important;display:block;height:calc(905*var(--cm))}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 5.2vw .6rem;font-family:var(--round);font-size:1.05rem}
+.bar a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.25em;text-decoration-thickness:2px}
+.bar a:first-child{text-decoration:none}
+h1{font:400 calc(34*var(--cm))/.88 var(--round);letter-spacing:-.035em;white-space:nowrap}
+.intro{width:calc(121*var(--cm));font-size:1.0625rem;line-height:1.42}
+.intro p+p{margin-top:.6em}
+.count{font:400 calc(15*var(--cm))/1 var(--round);letter-spacing:-.03em;white-space:nowrap}
+
+.tool{appearance:none;border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.tool svg{display:block;width:calc(var(--w)*var(--cm));height:calc(var(--h)*var(--cm));overflow:visible}
+.a{fill:var(--a)}.b{fill:var(--b)}.c{fill:var(--c)}
+.shadow{--a:var(--shade);--b:var(--shade);--c:var(--shade)}
+.edge{--a:none;--b:none;--c:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.paint{--a:var(--red);--b:var(--ink);--c:var(--pale)}
+.mark{--a:none;--b:none;--c:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 2;opacity:0}
+.real{transition:transform .42s cubic-bezier(.3,0,.2,1),opacity .3s .08s}
+.tool.out .real{display:none}
+.tool[aria-pressed=true] .real{transform:translateY(-9px) rotate(-5deg);opacity:0}
+.tool[aria-pressed=true] .mark{opacity:1}
+@media(hover:hover){
+  .tool:not([aria-pressed=true]):hover .real{transform:translateY(-1.4px);transition-duration:.16s}
+  .tool:hover .name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
+}
+.label{display:block;padding-top:7px;font-size:.8125rem;line-height:1.25;white-space:nowrap}
+.name{display:block;font-family:var(--round);font-weight:400}
+
+@media(min-width:900px){
+  .board>*{--cm:calc(100cqw / 240);left:calc(var(--x)*var(--cm));top:calc(var(--y)*var(--cm))}
+  .space{height:calc(448*var(--cm))}
+  .bar{position:absolute;z-index:2;top:0;left:0;width:77.5%;padding:calc(100vw*6/240) 0 0 calc(100vw*8/240);font-size:1.2rem}
+  h1{font-size:calc(35*var(--cm))}
+  .intro{width:calc(54*var(--cm));font-size:clamp(.875rem,calc(2.9*var(--cm)),1.4rem);line-height:1.36}
+  .count{font-size:calc(21*var(--cm))}
+  .label{font-size:clamp(.8125rem,calc(2.35*var(--cm)),1.1rem)}
+}
+
+/* The floor */
+.floor{background:var(--ink);color:var(--pale);padding:clamp(3.5rem,8vw,8rem) clamp(1.25rem,3.4vw,4rem) clamp(7rem,10vw,9rem);display:grid;gap:clamp(3rem,7vw,7rem)}
+.floor :focus-visible{outline-color:var(--wall)}
+h2{font:400 clamp(2.3rem,5.2vw,5rem)/.98 var(--round);letter-spacing:-.03em;text-wrap:balance}
+.steps{display:grid;gap:2rem;margin-top:clamp(2rem,4vw,3.5rem)}
+.steps h3{font:400 1.5rem/1.15 var(--round);color:var(--wall);margin-bottom:.35rem}
+.steps p{max-width:42ch}
+.slip{background:var(--pale);color:var(--ink);padding:clamp(1.4rem,3vw,2.75rem);align-self:start;scroll-margin-top:1.5rem}
+.slip h2{font-size:clamp(2rem,3.4vw,3.2rem)}
+.slip>p{margin-top:.7rem;max-width:44ch}
+.slip :focus-visible{outline-color:var(--ink)}
+.picked{margin:1.5rem 0}
+.picked li{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:2px solid var(--ink);min-height:48px}
+.picked li:last-child{border-bottom:2px solid var(--ink)}
+.picked b{font:400 1.05rem/1.2 var(--round)}
+.picked small{font-size:.875rem;display:block}
+.picked button{font:600 .9rem var(--text);color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:.2em;min-height:44px;padding:0 .25rem;cursor:pointer}
+.slip label{display:block;font-weight:600;margin-top:1rem}
+.slip input{display:block;width:100%;margin-top:.35rem;min-height:50px;padding:.6rem .8rem;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 1.05rem var(--text)}
+.go{margin-top:1.4rem;width:100%;min-height:58px;border:0;background:var(--ink);color:var(--pale);font:400 1.2rem var(--round);cursor:pointer;transition:background .15s}
+.go:hover{background:#6d1430}
+@media(min-width:900px){
+  .floor{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+
+.tab{position:fixed;z-index:5;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translate(-50%,160%);visibility:hidden;background:var(--ink);color:var(--pale);font:400 1.05rem/1.2 var(--round);padding:1.05rem 1.5rem;text-decoration:none;white-space:nowrap;transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility .28s}
+.tab.on{transform:translate(-50%,0);visibility:visible}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+noscript p{padding:1.25rem;max-width:60ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a href="#top">The Lending Shed</a>
+  <a href="#join">Join</a>
+</header>
+
+<main id="top">
+  <noscript><p>The tool wall needs JavaScript to draw itself. We lend drills, saws, ladders, a wheelbarrow, a sewing machine and more. How it works is further down the page.</p></noscript>
+  <section class="board" id="board" aria-label="The tool wall">
+    <i class="space" aria-hidden="true"></i>
+    <h1 style="--x:7;--y:21;--px:6;--py:3">Take it<br>off the<br>wall.</h1>
+    <div class="intro" style="--x:134;--y:24;--px:7;--py:134">
+      <p>The Lending Shed is your neighborhood tool library. Members borrow tools for a week instead of buying them for one afternoon.</p>
+      <p>Red tools are here now. A flat shape means a neighbor has it. Tap either one to put it on your slip.</p>
+    </div>
+    <p class="count" style="--x:118;--y:386;--px:7;--py:862"><span id="here">11</span> of 16<br>here now</p>
+  </section>
+
+  <section class="floor">
+    <div>
+      <h2>Your neighbors already own a tile cutter.</h2>
+      <ol class="steps">
+        <li><h3>Pick it</h3><p>Choose from the wall. If a tool is out, you are next in line for it when it comes back.</p></li>
+        <li><h3>Use it</h3><p>Collect it from the shed and keep it for a week. Ask us to show you how it works before you go.</p></li>
+        <li><h3>Hang it back up</h3><p>Every tool has its shape painted on the wall, so you always know where it goes.</p></li>
+      </ol>
+    </div>
+
+    <div class="slip" id="join" tabindex="-1">
+      <h2 id="slipTitle">Join and borrow</h2>
+      <p id="slipNote">Membership is $40 a year and covers every tool on the wall.</p>
+      <div class="picked" id="picked"></div>
+      <form id="form">
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+        <button class="go" id="go">Join the shed</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<a class="tab" id="tab" href="#join"></a>
+<p class="vh" role="status" id="say"></p>
+
+<script>
+(function(){
+  // Shape helpers. Units are centimetres; classes a, b, c are body, dark parts, light parts.
+  var r=function(k,x,y,w,h,q){return '<rect class="'+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(q||0)+'"/>'};
+  var o=function(k,x,y,q){return '<circle class="'+k+'" cx="'+x+'" cy="'+y+'" r="'+q+'"/>'};
+  var p=function(k,d){return '<path class="'+k+'" fill-rule="evenodd" d="'+d+'"/>'};
+  function blade(cx,cy,R,n){
+    var d='',i,t;
+    for(i=0;i<n;i++){
+      t=i/n*Math.PI*2;
+      d+=(i?'L':'M')+(cx+R*Math.cos(t)).toFixed(2)+','+(cy+R*Math.sin(t)).toFixed(2);
+      t+=Math.PI*2/n*.25;
+      d+='L'+(cx+R*.89*Math.cos(t)).toFixed(2)+','+(cy+R*.89*Math.sin(t)).toFixed(2);
+    }
+    return p('c',d+'Z');
+  }
+  function ladder(){
+    var s='',y;
+    for(y=14;y<296;y+=28)s+=r('b',3,y,36,3.2);
+    return s+r('a',0,0,5,300,1)+r('a',37,0,5,300,1);
+  }
+  function teeth(){
+    var d='M36,11',x;
+    for(x=38;x<102;x+=6)d+='L'+x+',11L'+(x+1)+',7.5L'+(x+3)+',7.5L'+(x+4)+',11';
+    return d+'L105,13L102,15L36,15Z';
+  }
+
+  // id, name, back (empty = here), w, h, desktop x,y, phone x,y, drawing
+  var T=[
+    ['drill','Cordless drill','',26,23, 95,89, 92,67,
+      r('c',20,4.3,6,1.2)+p('b','M17,2L21.5,3.2V6.6L17,7.8Z')+p('a','M3,7H10L8.8,19H2.4Z')+r('a',0,1,15.5,7.8,2.4)+r('b',14.5,1.6,3,6.6,.5)+r('b',9.2,9.6,2,3.6,.8)+r('b',.4,18,12,5,1)],
+    ['ladder','3 m ladder','',42,300, 194,10, 88,218, ladder()],
+    ['level','Spirit level','',120,6, 8,126, 7,109,
+      r('a',0,0,120,6,.6)+r('c',55,1.2,10,3.6,1.8)+r('c',10,1.2,5,3.6,1.8)+r('c',105,1.2,5,3.6,1.8)+r('b',59.6,1.2,.8,3.6)+r('b',0,0,2.5,6,.6)+r('b',117.5,0,2.5,6,.6)],
+    ['washer','Pressure washer','',48,93, 136,86, 7,326,
+      p('b','M11,34V6Q11,0 17,0H31Q37,0 37,6V34H33V6Q33,4 31,4H17Q15,4 15,6V34Z')+r('a',6,28,36,52,5)+r('b',12,34,24,10,2)+o('c',24,58,9)+o('a',24,58,5)+o('b',11,82,11)+o('c',11,82,4)+o('b',37,82,11)+o('c',37,82,4)],
+    ['saw','Circular saw','back Sat',36,28, 8,152, 7,218,
+      blade(15,16,11.5,26)+p('a','M18,7C23,-1 36,0 35.5,11L32,20H27L30.5,11C31,6 26,5 23,11Z')+p('a','M2.5,16A12.5,12.5 0 0 1 27.5,16Z')+r('b',0,19.5,35,2)+o('b',15,16,2.4)],
+    ['stud','Stud finder','',8,16, 108,160, 52,230,
+      r('a',0,0,8,16,2)+r('c',1.5,2,5,5,.6)+o('b',4,11.4,1.8)],
+    ['sewing','Sewing machine','back Fri',44,31, 54,149, 7,270,
+      r('b',18,0,4,4,.5)+r('c',6,14,1.4,11)+r('a',28,5,13,22,2)+r('a',1,3,40,9.5,3)+r('a',1,3,11,15,2.5)+r('b',41,6,3,9,1)+r('a',0,25,43,6,1.2)+o('c',34.5,14,3)],
+    ['sander','Palm sander','',24,15, 46,400, 54,285,
+      p('b','M13,6H20Q24,6 24,9V10.5H13Z')+p('a','M1.5,11V7Q1.5,0 8,0Q14.5,0 14.5,7V11Z')+r('b',0,11.4,16,3.2,.8)],
+    ['wrench','Pipe wrench','',11,46, 86,390, 58,326,
+      r('a',3.6,13,5,33,2.3)+p('b','M7,15V6.5H0V2.5Q0,0 2.5,0H8.5Q11,0 11,2.5V15Z')+p('a','M0,9H7V16H3.4Z')+r('c',2.6,16.5,8.4,3,.8)],
+    ['barrow','Wheelbarrow','',130,62, 8,200, 3,545,
+      p('b','M50,36H56L52,62H42V58.5H46.5Z')+p('b','M0,20L1.5,15.5L60,34L112,43L111,49L58,40Z')+o('b',110,46,15.5)+o('c',110,46,7)+o('b',110,46,2)+p('a','M34,8L115,1L99,34Q98,37 94,37L58,38Q54,38 52,35Z')],
+    ['vac','Shop vacuum','back Mon',48,62, 141,204, 7,446,
+      p('c','M24,6H36Q46,6 46,16V54H42.5V16Q42.5,9.5 36,9.5H24Z')+p('b','M39,53H48V60H36Z')+p('b','M2,20Q2,3 18,3Q34,3 34,20Z')+r('a',3,21,30,30,3)+r('b',0,49,36,5,1.5)+o('b',6,57,4.5)+o('b',30,57,4.5)+r('c',9,29,18,9,1)],
+    ['digger','Post-hole digger','back Sun',22,150, 8,284, 7,634,
+      r('a',3.4,0,4,106,2)+r('a',14.6,0,4,106,2)+p('b','M1,100H10V150Q2,136 1,100Z')+p('b','M21,100H12V150Q20,136 21,100Z')+r('b',2,96,18,6,1)],
+    ['sledge','Sledgehammer','',18,90, 46,284, 52,686,
+      r('a',7,4,4,86,1.6)+r('b',0,0,18,9,1.4)],
+    ['clamp','Bar clamp','',15,90, 84,284, 96,686,
+      r('c',10,0,3,90,.6)+p('a','M0,3Q0,0 3,0H15V9H9L0,7Z')+p('a','M0,47L9,44H15V55H4Q0,55 0,52Z')+r('b',3,55,2.4,6)+r('b',2,60,4.4,15,2)],
+    ['tile','Tile cutter','back Fri',70,24, 118,284, 52,634,
+      r('b',0,19,70,5,1)+r('b',2,8,5,12)+r('b',63,8,5,12)+r('c',5,10.5,60,2.6)+p('a','M32,9L53,0L55,4L36,14Z')+r('a',26,7.5,12,9,1.5)],
+    ['hedge','Hedge trimmer','',105,22, 118,336, 7,812,
+      p('c',teeth())+p('a','M0,8Q0,2 6,2H15Q20,2 23,5L36,8V18H14Q0,18 0,11ZM6,7V12H15V7Z')+p('b','M27,0H32V22H27Z')]
+  ];
+
+  var board=document.getElementById('board'),picked=document.getElementById('picked'),
+      tab=document.getElementById('tab'),say=document.getElementById('say'),
+      go=document.getElementById('go'),slip=document.getElementById('join'),
+      slipList=[],joined=false,slipInView=false,btn={};
+
+  T.forEach(function(t){
+    var b=document.createElement('button'),id='t-'+t[0];
+    b.type='button';b.className='tool'+(t[2]?' out':'');
+    b.setAttribute('aria-pressed','false');
+    b.style.cssText='--w:'+t[3]+';--h:'+t[4]+';--x:'+t[5]+';--y:'+t[6]+';--px:'+t[7]+';--py:'+t[8];
+    var u=function(c){return '<use href="#'+id+'" class="'+c+'"/>'};
+    b.innerHTML='<svg viewBox="0 0 '+t[3]+' '+t[4]+'" aria-hidden="true"><defs><g id="'+id+'">'+t[9]+'</g></defs>'+
+      u('mark')+u('shadow')+'<g class="real">'+u('edge')+u('paint')+'</g></svg>'+
+      '<span class="label"><span class="name">'+t[1]+'</span><span class="state"></span></span>';
+    b.addEventListener('click',function(){toggle(t)});
+    board.appendChild(b);btn[t[0]]=b;
+  });
+
+  function toggle(t){
+    if(joined)return;
+    var i=slipList.indexOf(t);
+    if(i<0){slipList.push(t);say.textContent=t[1]+' added to your slip.'}
+    else{slipList.splice(i,1);say.textContent=t[1]+' taken off your slip.'}
+    draw();
+  }
+  function showTab(){tab.classList.toggle('on',slipList.length>0&&!slipInView&&!joined)}
+  function draw(){
+    var here=0,n=slipList.length;
+    T.forEach(function(t){
+      var on=slipList.indexOf(t)>-1,b=btn[t[0]];
+      b.setAttribute('aria-pressed',on);
+      b.querySelector('.state').textContent=on?(t[2]?'You are next':'On your slip'):(t[2]?'Out, '+t[2]:'Here now');
+      if(!t[2]&&!on)here++;
+    });
+    document.getElementById('here').textContent=here;
+    picked.textContent='';
+    if(n){
+      var ul=document.createElement('ul');
+      slipList.forEach(function(t){
+        var li=document.createElement('li'),d=document.createElement('div'),
+            nm=document.createElement('b'),s=document.createElement('small');
+        nm.textContent=t[1];s.textContent=t[2]?'Yours when it is '+t[2]:'Ready to collect';
+        d.append(nm,s);li.append(d);
+        if(!joined){
+          var x=document.createElement('button');
+          x.type='button';x.textContent='Put back';x.setAttribute('aria-label','Put back '+t[1]);
+          x.addEventListener('click',function(){toggle(t);slip.focus({preventScroll:true})});
+          li.append(x);
+        }
+        ul.append(li);
+      });
+      picked.append(ul);
+    }else if(!joined){
+      var e=document.createElement('p'),a=document.createElement('a');
+      a.href='#board';a.textContent='Pick a tool from the wall';
+      e.append('Your slip is empty. ',a,', or just join for now.');picked.append(e);
+    }
+    var c=n+(n===1?' tool':' tools');
+    go.textContent=n?'Join and borrow '+c:'Join the shed';
+    tab.textContent=c+' on your slip. Join to borrow';
+    showTab();
+  }
+
+  document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    joined=true;
+    var first=document.getElementById('name').value.trim().split(/\s+/)[0];
+    document.getElementById('slipTitle').textContent='Welcome, '+first+'.';
+    document.getElementById('slipNote').textContent=slipList.length?
+      'Your slip is below. Bring it to the shed and we will sort out the rest.':
+      'You are a member. Come by the shed whenever you need something.';
+    this.hidden=true;
+    Object.keys(btn).forEach(function(k){btn[k].setAttribute('aria-disabled','true');btn[k].style.cursor='default'});
+    draw();slip.focus();
+  });
+
+  if('IntersectionObserver' in window)
+    new IntersectionObserver(function(x){slipInView=x[0].isIntersecting;showTab()},{threshold:.1}).observe(slip);
+  draw();
+})();
+</script>
+</body>
+</html>

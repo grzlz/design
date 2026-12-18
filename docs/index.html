@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design vocabulary</title>
+<meta name="claude:search" content="A one-page visual dictionary of three design words, minimalist, radical new design and infographic website, each with its definition, its rules and a side-by-side of a page an AI made without and with that definition. Each word is set in a full-width band in the colours of its example page. Ends with how to install the words as Claude Code skills.">
+<meta name="description" content="What I mean by minimalist, radical new design and infographic website, written as Claude Code skills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fff,#111);--text:light-dark(#111,#eee);--soft:light-dark(#555,#aaa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--text);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1;margin:0;letter-spacing:-.01em}
+header.wrap{padding-top:clamp(40px,8vw,96px);padding-bottom:clamp(32px,6vw,64px)}
+h1{font-size:clamp(48px,9vw,120px)}
+h1 i{display:block}
+.lede{font-size:clamp(19px,2vw,23px);max-width:34em;margin:24px 0 32px}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;text-decoration:none;font-weight:600;background:var(--bg);color:var(--ink)}
+nav a.plain{background:none;color:var(--text);border:1.5px solid var(--text)}
+section{background:var(--bg);color:var(--ink);padding:clamp(48px,8vw,104px) 0}
+.meta{margin:0 0 8px;font-size:14px}
+h2{font-size:clamp(56px,11vw,152px)}
+.entry{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);margin:clamp(24px,4vw,48px) 0}
+.def{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(26px,3.2vw,40px);line-height:1.15;margin:0}
+.rules h3{font-size:15px;margin:0 0 6px}
+.rules ul{margin:0 0 20px;padding-left:1.1em}
+.rules li{margin-bottom:6px}
+.rules li::marker{color:var(--accent)}
+.rules p{margin:0;font-weight:600}
+.brief{margin:0 0 16px;font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 1px 2px rgb(0 0 0/.15),0 12px 32px -12px rgb(0 0 0/.35)}
+figure:last-child img{outline:4px solid var(--ink);outline-offset:5px}
+figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:15px}
+#install{padding:clamp(48px,8vw,104px) 0}
+#install h2,#about h2{font-size:clamp(40px,6vw,72px);margin-bottom:24px}
+.cmds{display:grid;gap:10px;max-width:760px}
+.cmd{display:flex;align-items:center;gap:12px;background:light-dark(#f1f1f1,#1d1d1d);border-radius:10px;padding:8px 8px 8px 18px}
+.cmd code{flex:1;font:15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cmd button{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--text);color:var(--paper);cursor:pointer}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
+.cols p{margin:0 0 14px;max-width:34em}
+#about{padding:0 0 clamp(48px,8vw,104px)}
+footer.wrap{border-top:1px solid light-dark(#ddd,#333);padding-top:24px;padding-bottom:40px;font-size:15px;color:var(--soft)}
+@media(max-width:760px){.entry,.pair,.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="wrap">
+	<h1>What I mean <i>when I say…</i></h1>
+	<p class="lede">Ask an AI for a minimalist page and you get its idea of minimalist. These are mine, each written as a skill that Claude can follow.</p>
+	<nav><a href="#minimalist" style="--bg:#f5f1e7;--ink:#3d3c31">minimalist</a><a href="#radical-new-design" style="--bg:#9bc3a6;--ink:#10261b">radical new design</a><a href="#infographic-website" style="--bg:#ffc72c;--ink:#13291f">infographic website</a><a class="plain" href="#install">Install</a></nav>
+</header>
+
+<section id="minimalist" style="--bg:#f5f1e7;--ink:#3d3c31;--accent:#8f9a7c">
+	<div class="wrap">
+		<p class="meta">Version 1, draft</p>
+		<h2>minimalist</h2>
+		<div class="entry">
+			<p class="def">Quiet: a calm, pale page where nothing shouts. Few but bold elements is a different style, even when it is the better design.</p>
+			<div class="rules">
+				<h3>Must</h3>
+				<ul><li>Keep the whole page quiet, on a calm pale ground such as cream.</li></ul>
+				<h3>Never</h3>
+				<ul><li>Do not answer &#34;minimalist&#34; with a few bold elements, such as large saturated color areas and oversized type.</li></ul>
+				<p><a href="https://github.com/grzlz/design/blob/main/skills/minimalist/SKILL.md">Read the skill</a></p>
+			</div>
+		</div>
+		<p class="brief">Same brief, same model, asked for “minimalist”: a landing page for The Lending Shed, a made-up tool library.</p>
+		<div class="pair">
+		<figure>
+			<a href="examples/minimalist/without.html"><img src="examples/minimalist/without.jpg" alt="A pale page with a very large, heavy headline and dark green icons." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>Without the definition</b> <a href="examples/minimalist/without.html">Open the page</a></figcaption>
+		</figure>
+		<figure>
+			<a href="examples/minimalist/with.html"><img src="examples/minimalist/with.jpg" alt="A cream page with small, calm type and pale tool icons." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>With the definition</b> <a href="examples/minimalist/with.html">Open the page</a></figcaption>
+		</figure>
+		</div>
+	</div>
+</section>
+
+<section id="radical-new-design" style="--bg:#9bc3a6;--ink:#10261b;--accent:#f7c52b">
+	<div class="wrap">
+		<p class="meta">Version 2, draft</p>
+		<h2>radical new design</h2>
+		<div class="entry">
+			<p class="def">The structure, color and type are all rethought for the subject, not a familiar layout with louder styling.</p>
+			<div class="rules">
+				<h3>Must</h3>
+				<ul><li>Rethink the page structure itself; let the subject shape it.</li><li>Choose a distinctive palette that belongs to the subject.</li><li>Choose type with a character of its own, as part of the concept.</li></ul>
+				<p><a href="https://github.com/grzlz/design/blob/main/skills/radical-new-design/SKILL.md">Read the skill</a></p>
+			</div>
+		</div>
+		<p class="brief">Same brief, same model, asked for “radical new design”: a landing page for The Lending Shed, a made-up tool library.</p>
+		<div class="pair">
+		<figure>
+			<a href="examples/radical-new-design/without.html"><img src="examples/radical-new-design/without.jpg" alt="A pink page with huge rounded type and large red tool drawings." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>Without the definition</b> <a href="examples/radical-new-design/without.html">Open the page</a></figcaption>
+		</figure>
+		<figure>
+			<a href="examples/radical-new-design/with.html"><img src="examples/radical-new-design/with.jpg" alt="A sage page whose headline, &#34;Borrow the ladder&#34;, is built from yellow folding rulers." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>With the definition</b> <a href="examples/radical-new-design/with.html">Open the page</a></figcaption>
+		</figure>
+		</div>
+	</div>
+</section>
+
+<section id="infographic-website" style="--bg:#ffc72c;--ink:#13291f;--accent:#13291f">
+	<div class="wrap">
+		<p class="meta">Version 1, draft</p>
+		<h2>infographic website</h2>
+		<div class="entry">
+			<p class="def">The page explains something through its graphics, then shows why it matters to the reader and what they can do about it.</p>
+			<div class="rules">
+				<h3>Must</h3>
+				<ul><li>Make a real chart a main part of the page.</li><li>Pair each table or data graphic with large text that says what it means.</li></ul>
+				<h3>Prefer</h3>
+				<ul><li>After the data, show the product in use, such as an annotated phone, so the reader feels this is something they can track and should care about.</li></ul>
+				<p><a href="https://github.com/grzlz/design/blob/main/skills/infographic-website/SKILL.md">Read the skill</a></p>
+			</div>
+		</div>
+		<p class="brief">Same brief, same model, asked for “infographic website”: a landing page for The Lending Shed, a made-up tool library.</p>
+		<div class="pair">
+		<figure>
+			<a href="examples/infographic-website/without.html"><img src="examples/infographic-website/without.jpg" alt="A yellow page about one ladder that reached 34 homes, with a timeline of its loans." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>Without the definition</b> <a href="examples/infographic-website/without.html">Open the page</a></figcaption>
+		</figure>
+		<figure>
+			<a href="examples/infographic-website/with.html"><img src="examples/infographic-website/with.jpg" alt="A yellow page that compares a drill used 4 days a year at home with one used 212 days at the library, day by day." width="1440" height="900" loading="lazy"></a>
+			<figcaption><b>With the definition</b> <a href="examples/infographic-website/with.html">Open the page</a></figcaption>
+		</figure>
+		</div>
+	</div>
+</section>
+<div id="install" class="wrap">
+	<h2>Use them in Claude Code</h2>
+	<p>Run these one at a time:</p>
+	<div class="cmds"><div class="cmd"><code>/plugin marketplace add grzlz/design</code><button type="button" data-copy="/plugin marketplace add grzlz/design">Copy</button></div><div class="cmd"><code>/plugin install design-vocabulary@grzlz-design</code><button type="button" data-copy="/plugin install design-vocabulary@grzlz-design">Copy</button></div>
+	</div>
+	<p>Then ask for what you want, such as “Design a minimalist landing page for my bakery.” To use just one word, copy its folder from <a href="https://github.com/grzlz/design/tree/main/skills">skills/</a> into <code>~/.claude/skills/</code>.</p>
+</div>
+<div id="about" class="wrap">
+	<h2>Where these come from</h2>
+	<div class="cols">
+		<div>
+			<p>I gave AI models the same design briefs, looked at what came back, and noted what matched the word in my head and what didn't. Those notes became the rules.</p>
+			<p>Then a new brief, a landing page for a made-up tool library, went to Claude Opus 5.5 twice for each word: once with the bare word, once with the definition. I picked the page with the definition all three times.</p>
+		</div>
+		<div>
+			<p>They are still drafts. I've only tested them on landing pages with one model, and I knew which page was which when I picked.</p>
+			<p>They describe one person's taste. If your minimalist is different, copy a skill and change the rules.</p>
+		</div>
+	</div>
+</div>
+<footer class="wrap"><a href="https://github.com/grzlz/design">Source on GitHub</a> · MIT license</footer>
+<script>
+{
+	for (const b of document.querySelectorAll('[data-copy]')) {
+		b.addEventListener('click', async () => {
+			try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+			catch { b.textContent = 'Select and copy'; }
+			setTimeout(() => (b.textContent = 'Copy'), 2000);
+		});
+	}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lending Shed: a neighborhood tool library</title>
+<meta name="description" content="Borrow tools from a shed down the street instead of buying them. See what is in, how a loan works, and how to join.">
+<style>
+:root{
+  --ink:#14302b; --yellow:#ffc629; --green:#1c5548; --green-deep:#143f36;
+  --mist:#eef3ef; --sky:#b9dbe6; --coral:#f2694b; --blush:#ffb9a6; --white:#fff;
+  --display:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;
+  --text:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --pad:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.5 var(--text);color:var(--ink);background:var(--yellow)}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-stretch:condensed;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:var(--pad)}
+section{padding-block:clamp(56px,8vw,112px)}
+.lede{font-size:18px;max-width:56ch;margin-top:18px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:12px 16px;z-index:9}
+.skip:focus{left:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border:2px solid var(--ink);
+  background:var(--ink);color:#fff;font:700 17px/1.2 var(--text);text-decoration:none;border-radius:4px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--green)}
+.btn.line{background:transparent;color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:#fff}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px}
+.mark{display:flex;align-items:center;gap:10px;font:800 23px/1 var(--display);font-stretch:condensed;text-decoration:none;white-space:nowrap}
+.mark svg{width:32px;height:32px}
+nav{display:flex;align-items:center;gap:26px}
+nav a:not(.btn){font-weight:600;font-size:16px;text-underline-offset:5px;text-decoration:none;padding-block:10px}
+nav a:not(.btn):hover{text-decoration:underline}
+nav .btn{min-height:44px;padding:8px 18px;font-size:16px}
+
+/* hero */
+.hero{padding-block:clamp(28px,4vw,56px) clamp(48px,6vw,80px)}
+.intro{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+h1{font-size:clamp(52px,9vw,124px);line-height:.9;letter-spacing:-.02em}
+.intro p{font-size:19px;max-width:40ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.year{position:relative;margin-top:clamp(40px,5vw,64px);padding-block:92px 36px}
+.ladder{display:flex;height:104px;border-block:11px solid var(--ink)}
+.wk{flex:1;min-width:0;border-left:4px solid var(--ink);display:grid;place-items:center}
+.wk:last-child{border-right:4px solid var(--ink)}
+.wk svg{width:78%;max-width:17px;fill:var(--ink);display:none}
+.wk.on{background:var(--white)}
+.wk.on svg{display:block}
+.note{position:absolute;top:0;left:var(--p);height:92px;border-left:2px solid var(--ink);padding-left:9px;width:118px;font-size:14.5px;line-height:1.25;font-weight:600}
+.mo{position:absolute;bottom:4px;left:var(--p);font:700 16px/1.2 var(--display);font-stretch:condensed}
+.key{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:15.5px;margin-top:14px}
+.key span{display:inline-flex;align-items:center;gap:9px}
+.key i{width:18px;height:22px;border:solid var(--ink);border-width:4px 2px}
+.key i.f{background:#fff}
+
+/* loan timeline */
+.how{background:var(--mist)}
+.loan{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:clamp(32px,4vw,56px)}
+.day{grid-row:1;font:700 18px/1 var(--display);font-stretch:condensed;padding:0 0 12px 10px;border-left:2px solid var(--ink)}
+.day.open{color:#a8321a}
+.leg{grid-row:2;padding:20px 18px 22px;min-height:210px}
+.leg h3{font-size:30px;line-height:1.02;margin-bottom:10px}
+.leg p{font-size:16px;line-height:1.42;max-width:44ch}
+.l1{grid-column:1/3;background:var(--sky)}
+.l2{grid-column:3/10;background:var(--yellow)}
+.l2 h3{font-size:clamp(44px,5.4vw,72px);line-height:.95}
+.l3{grid-column:10/13;background:var(--green);color:#fff}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:36px}
+.rules dt{font:800 26px/1.1 var(--display);font-stretch:condensed}
+.rules dd{font-size:16px;max-width:34ch;margin-top:4px}
+
+/* board */
+.board{color:#fff;background-color:var(--green);background-image:radial-gradient(circle,var(--green-deep) 3px,transparent 3.6px);background-size:26px 26px}
+.board h2,.board .lede{background:var(--green);box-shadow:0 0 0 10px var(--green)}
+.board h2{max-width:17ch}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:36px}
+.bar button{min-height:46px;padding:8px 18px;border:2px solid #fff;border-radius:4px;background:var(--green);color:#fff;font:700 16px/1.2 var(--text);cursor:pointer}
+.bar button:hover{background:var(--green-deep)}
+.bar button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:34px 14px;margin-top:38px}
+.tool{width:100%;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:12px;border-radius:6px;transition:opacity .2s}
+.tool svg{width:100%;max-width:126px;transition:transform .2s;overflow:visible}
+.tool:hover svg{transform:translateY(-4px)}
+.tool .tag{display:block;background:#fff;color:var(--ink);padding:5px 9px 6px;border-radius:3px;font-size:14px;line-height:1.2;font-weight:700;text-align:center}
+.tag small{display:block;font-size:13px;font-weight:500}
+.tool.out .tag{background:var(--green-deep);color:#fff}
+.tool.out .tag small{color:var(--blush)}
+.tool[aria-pressed=true] .tag{box-shadow:0 0 0 3px var(--yellow)}
+.tool.dim{opacity:.18}
+.a{fill:#e6eeea}.b{fill:var(--yellow)}.c{fill:var(--ink)}
+.out .a,.out .b{fill:var(--green);stroke:#d5e5de;stroke-width:2;stroke-dasharray:5 4}
+.out .c{fill:none}
+.pick{position:sticky;bottom:12px;margin-top:40px;background:#fff;color:var(--ink);border-radius:6px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) auto;gap:12px 32px;align-items:center;box-shadow:0 8px 24px rgba(8,30,25,.35)}
+.pick h3{font-size:30px;line-height:1}
+.pick p{font-size:15.5px;line-height:1.4;margin-top:4px}
+.meter{display:flex;gap:2px;height:22px}
+.meter i{flex:1;background:#d4dfd9}
+.meter i.on{background:var(--green)}
+
+/* cost */
+.cost{background:var(--sky)}
+.cost .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:end}
+.cost .lede{max-width:44ch}
+.bars{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:end;border-bottom:4px solid var(--ink)}
+.sum{font:800 clamp(52px,7vw,92px)/.95 var(--display);font-stretch:condensed;letter-spacing:-.02em}
+.what{font-size:16px;font-weight:600;line-height:1.3;margin-bottom:12px}
+.seg{height:calc(var(--d)*1.15px);display:flex;align-items:center;justify-content:space-between;gap:8px;padding-inline:12px;background:var(--white);font-size:15px;font-weight:600;line-height:1.1}
+.seg + .seg{border-top:3px solid var(--sky)}
+.seg.m{background:var(--coral)}
+.scale{font-size:14.5px;margin-top:10px}
+
+/* join */
+.join{background:var(--yellow)}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
+.card{background:#fff;border-radius:8px;padding:clamp(22px,3vw,40px)}
+.hole{width:26px;height:26px;border-radius:50%;background:var(--yellow);margin:0 auto 18px}
+.card h3{font-size:34px;line-height:1.05}
+label{display:block;font-weight:700;font-size:16px;margin-top:18px}
+input,select{width:100%;min-height:50px;margin-top:6px;padding:10px 12px;font:400 17px/1.3 var(--text);color:var(--ink);background:#fff;border:2px solid #5d756f;border-radius:4px}
+input:focus,select:focus{outline:3px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.card .btn{width:100%;margin-top:24px}
+.fine{font-size:15px;margin-top:12px}
+.hours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:36px}
+.hours li{font:700 17px/1 var(--display);font-stretch:condensed;text-align:center}
+.slot{position:relative;height:168px;background:rgba(20,48,43,.1);margin-bottom:8px}
+.slot b{position:absolute;inset-inline:0;top:calc(var(--s)*14px);height:calc(var(--h)*14px);background:var(--ink);color:#fff;display:grid;place-items:center;font:600 13px/1.15 var(--text)}
+.where{margin-top:18px}
+footer{background:var(--ink);color:#fff;padding-block:26px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+
+@media (prefers-reduced-motion:no-preference){
+  .wk.on{animation:loan .35s both;animation-delay:calc(var(--i)*22ms + .2s)}
+  @keyframes loan{from{background:transparent}}
+  .wk.on svg{animation:house .35s both;animation-delay:calc(var(--i)*22ms + .2s)}
+  @keyframes house{from{opacity:0;transform:scale(.3)}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+@media (max-width:980px){
+  .tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .intro{grid-template-columns:1fr}
+  .intro p{max-width:52ch}
+  /* the ladder stands up */
+  .year{padding:0;display:grid;grid-template-columns:44px 92px 1fr;max-width:460px}
+  .ladder{grid-column:2;flex-direction:column;height:780px;border-block:0;border-inline:10px solid var(--ink)}
+  .wk{border-left:0;border-top:3px solid var(--ink);min-height:0}
+  .wk:last-child{border-right:0;border-bottom:3px solid var(--ink)}
+  .wk svg{width:11px;height:11px}
+  .note{left:136px;right:0;top:var(--p);width:auto;height:auto;border-left:0;border-top:2px solid var(--ink);padding:5px 0 0 14px;font-size:15.5px}
+  .mo{left:0;bottom:auto;top:var(--p)}
+  /* the week runs downward */
+  .loan{grid-template-columns:56px minmax(0,1fr);grid-template-rows:repeat(12,minmax(46px,auto))}
+  .day{grid-column:1;grid-row:var(--r);border-left:0;border-top:2px solid var(--ink);padding:9px 0 0}
+  .leg{grid-column:2;min-height:0;padding:16px 18px}
+  .l1{grid-row:1/3}.l2{grid-row:3/10}.l3{grid-row:10/13}
+  .cost .wrap,.join .wrap{grid-template-columns:1fr}
+  .pick{grid-template-columns:1fr auto}
+  .pick .use{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:620px){
+  nav a:not(.btn){display:none}
+  .rules{grid-template-columns:1fr;gap:20px}
+  .tools{gap:24px 6px}
+  .tool{padding-inline:0;gap:8px}
+  .tool svg{max-width:72px}
+  .tool .tag{font-size:13px;padding:4px 5px 5px}
+  .tag small{font-size:12px}
+  .pick{padding:14px 16px;gap:10px 14px;bottom:8px}
+  .pick h3{font-size:25px}
+  .pick .good{display:none}
+  .pick .btn{padding-inline:16px}
+  .bars{gap:12px}
+  .seg{padding-inline:9px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header>
+    <a class="mark" href="#main">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#14302b" d="M16 2 31 13v17H1V13z"/><path fill="#ffc629" d="M14 17h4v11h-4zM9 11h14v6H9z"/></svg>
+      The Lending Shed
+    </a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#board">What's in</a>
+      <a class="btn" href="#join">Join</a>
+    </nav>
+  </header>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>One ladder reached 34 homes last year.</h1>
+        <div>
+          <p>The Lending Shed is a neighborhood tool library. Members borrow what the job needs, bring it back, and the next house gets a turn.</p>
+          <div class="acts">
+            <a class="btn" href="#join">Join for $60 a year</a>
+            <a class="btn line" href="#board">See what's in</a>
+          </div>
+        </div>
+      </div>
+      <div class="year" id="year">
+        <div class="ladder" id="ladder" role="img" aria-label="A ladder with 52 gaps between its rungs, one for each week of last year. 34 gaps hold a house, showing weeks the ladder was on loan. It was busiest from April to June and in September and October."></div>
+      </div>
+      <p class="key"><span><i class="f"></i>On loan that week, 34 weeks</span><span><i></i>Back in the shed, 18 weeks</span></p>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>A loan lasts seven days</h2>
+      <p class="lede">Here is a typical one, from reserving a drill on Thursday to the drill hanging back on its hook.</p>
+      <div class="loan" id="loan">
+        <div class="leg l1"><h3>Reserve it</h3><p>Pick a tool online. We take it off the board and hold it.</p></div>
+        <div class="leg l2"><h3>It's yours for the week</h3><p>Collect it on Saturday. A volunteer shows you how it works and sends you home with the bits, blades and safety gear it needs.</p></div>
+        <div class="leg l3"><h3>Bring it back</h3><p>We clean it, check it and sharpen it. By Monday it is ready for someone else.</p></div>
+      </div>
+      <dl class="rules">
+        <div><dt>3 tools at a time</dt><dd>Enough for most weekend projects.</dd></div>
+        <div><dt>1 extra week</dt><dd>Renew online if nobody is waiting for it.</dd></div>
+        <div><dt>$1 a day if it's late</dt><dd>Normal wear and tear is on us.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="board" id="board">
+    <div class="wrap">
+      <h2>If you only see an outline, somebody's using it</h2>
+      <p class="lede">These are our 16 most-borrowed tools, each on its own hook. Select one to see how busy it is.</p>
+      <div class="bar" role="group" aria-label="Highlight tools" id="bar"></div>
+      <ul class="tools" id="tools"></ul>
+      <div class="pick">
+        <div aria-live="polite"><h3 id="pName"></h3><p id="pState"></p></div>
+        <div class="use"><div class="meter" id="pMeter" aria-hidden="true"></div><p><span id="pWeeks"></span><span class="good" id="pGood"></span></p></div>
+        <a class="btn" href="#join" id="pGo">Reserve</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cost">
+    <div class="wrap">
+      <div>
+        <h2>Building one bookshelf takes $380 of tools</h2>
+        <p class="lede">You would use the circular saw for an afternoon, then store it for years. A membership covers all five tools, and everything else on the board, for twelve months.</p>
+      </div>
+      <div>
+        <div class="bars">
+          <div>
+            <p class="sum">$380</p><p class="what">to buy all five</p>
+            <div class="seg" style="--d:129"><span>Circular saw</span><span>$129</span></div>
+            <div class="seg" style="--d:99"><span>Cordless drill</span><span>$99</span></div>
+            <div class="seg" style="--d:79"><span>Sander</span><span>$79</span></div>
+            <div class="seg" style="--d:48"><span>Bar clamps</span><span>$48</span></div>
+            <div class="seg" style="--d:25"><span>Level</span><span>$25</span></div>
+          </div>
+          <div>
+            <p class="sum">$60</p><p class="what">to borrow for a year</p>
+            <div class="seg m" style="--d:60"><span>Membership</span></div>
+          </div>
+        </div>
+        <p class="scale">Both columns are drawn to the same scale. Example prices for mid-range tools.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="wrap">
+      <div>
+        <h2>Join this week, borrow on Saturday</h2>
+        <p class="lede">Membership is $60 a year, or $5 a month, for everyone in your household. Sign up here, then bring a photo ID on your first visit. You pay at the shed.</p>
+        <ul class="hours" id="hours" aria-label="Opening hours"></ul>
+        <p class="where"><strong>14 Alder Lane</strong>, the green doors behind the community garden. Open Wednesday 5 to 8 pm and Saturday 9 am to 1 pm.</p>
+      </div>
+      <div class="card">
+        <div class="hole" aria-hidden="true"></div>
+        <form id="form">
+          <h3>Become a member</h3>
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+          <label for="first">First tool you'd like to borrow</label>
+          <select id="first" name="first"><option value="">I'll decide later</option></select>
+          <button class="btn" type="submit">Join the shed</button>
+          <p class="fine">No payment now. Cancel whenever you like.</p>
+        </form>
+        <div id="done" tabindex="-1" hidden><h3 id="dHead"></h3><p class="lede" id="dText"></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>The Lending Shed, 14 Alder Lane</span><span>Run by volunteers. Got a spare tool? Bring it on a Saturday.</span></div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* Ladder: one character per week, grouped by month */
+const months = {Jan:'0100',Feb:'0010',Mar:'01101',Apr:'1111',May:'11111',Jun:'1101',Jul:'0110',Aug:'01011',Sep:'1111',Oct:'11110',Nov:'1010',Dec:'1100'};
+const jobs = [[2,'Taking down the holiday lights'],[14,'Clearing gutters on Alder Lane'],[20,'Painting a porch ceiling'],[28,'Picking the top of a plum tree'],[38,'Changing a smoke alarm'],[47,'Hanging storm windows']];
+let wk = 0, cells = '', marks = '';
+for (const [m, s] of Object.entries(months)) {
+  marks += `<span class="mo" aria-hidden="true" style="--p:${wk/52*100}%">${m}</span>`;
+  for (const c of s) cells += `<span class="wk${c==='1'?' on':''}" style="--i:${wk++}"><svg viewBox="0 0 16 16"><path d="M8 1 16 8h-2v7h-4v-5H6v5H2V8H0z"/></svg></span>`;
+}
+$('ladder').innerHTML = cells;
+$('year').insertAdjacentHTML('beforeend', marks + jobs.map(([w,t]) => `<span class="note" style="--p:${(w-.5)/52*100}%">${t}</span>`).join(''));
+
+/* Loan days; the shed is open on Wed and Sat */
+$('loan').insertAdjacentHTML('afterbegin', ['Thu','Fri','Sat','Sun','Mon','Tue','Wed','Thu','Fri','Sat','Sun','Mon'].map((d,i) => `<span class="day${d==='Sat'?' open':''}" aria-hidden="true" style="--r:${i+1}">${d}</span>`).join(''));
+
+/* Tools: name, weeks out last year, day due back ('' = in), good for, drawing */
+const T = [
+ ['Cordless drill',47,'','shelves, hinges and flat-pack','<path class="a" d="M90 31 102 35V45L90 49zM102 38h14v4h-14z"/><path class="b" d="M28 26H84Q90 26 90 32V48Q90 54 84 54H64L70 88H46L40 54H28Q20 54 20 46V34Q20 26 28 26z"/><rect class="a" x="38" y="88" width="42" height="16" rx="3"/><path class="c" d="M64 57h8l-2 12h-4zM30 34h26v4H30zM30 42h26v4H30z"/>'],
+ ['Ladder',34,'Wed','gutters, ceilings and tall trees','<path class="a" d="M40 22h40v7H40zM40 42h40v7H40zM40 62h40v7H40zM40 82h40v7H40z"/><rect class="b" x="33" y="8" width="9" height="104" rx="2"/><rect class="b" x="78" y="8" width="9" height="104" rx="2"/>'],
+ ['Hand saw',21,'','trimming boards and branches','<path class="a" d="M10 62 84 34V74l-5 6-5-6-5 6-5-6-5 6-5-6-5 6-5-6-5 6-5-6-5 6-5-6-5 6-5-6z"/><path class="b" d="M82 30H104Q112 30 112 40V72Q112 82 102 82H82z"/><rect class="c" x="91" y="42" width="11" height="28" rx="5"/>'],
+ ['Circular saw',39,'Sat','long, straight cuts in lumber','<circle class="a" cx="54" cy="68" r="34"/><path class="b" d="M60 36Q70 12 96 18 112 23 109 46H96Q97 33 87 32 79 32 75 42z"/><path class="b" d="M15 66A39 39 0 0 1 93 66z"/><rect class="a" x="6" y="76" width="106" height="8" rx="2"/><circle class="c" cx="54" cy="56" r="6"/>'],
+ ['Hammer',18,'','nails in, nails out','<rect class="b" x="53" y="34" width="14" height="78" rx="6"/><path class="a" d="M26 16h14v4h36q18 0 26 20-14-6-26 0H40v4H26z"/>'],
+ ['Level',23,'','shelves and pictures that sit straight','<rect class="b" x="5" y="47" width="110" height="26" rx="3"/><rect class="c" x="45" y="53" width="30" height="14" rx="3"/><ellipse class="a" cx="60" cy="60" rx="6" ry="4"/><circle class="c" cx="21" cy="60" r="6"/><circle class="c" cx="99" cy="60" r="6"/>'],
+ ['Bar clamps',26,'','holding a glue-up overnight','<rect class="a" x="34" y="8" width="9" height="104" rx="2"/><path class="b" d="M28 10H86V36H70V25H28z"/><path class="a" d="M74 50h8v48h-8zM68 44h20v7H68z"/><rect class="b" x="28" y="66" width="60" height="15" rx="3"/><rect class="b" x="69" y="92" width="18" height="22" rx="4"/>'],
+ ['Sander',31,'Wed','tabletops, doors and old paint','<path class="a" d="M86 44h24v24H86z"/><path class="b" d="M34 42Q34 16 62 16 90 16 90 42V72H34z"/><rect class="a" x="24" y="72" width="76" height="11" rx="3"/><rect class="b" x="28" y="83" width="68" height="8" rx="2"/><rect class="c" x="50" y="26" width="24" height="7" rx="3"/>'],
+ ['Shovel',29,'','planting, trenching and snow','<rect class="b" x="55" y="20" width="10" height="56"/><path class="b" d="M42 6H78V13L66 28H54L42 13z"/><path class="a" d="M39 70H81V92Q79 108 60 116 41 108 39 92z"/><path class="c" d="M53 12h14l-4 7h-6zM58 78h4v22h-4z"/>'],
+ ['Garden fork',24,'','turning soil and lifting potatoes','<rect class="b" x="55" y="20" width="10" height="48"/><path class="b" d="M42 6H78V13L66 28H54L42 13z"/><path class="a" d="M36 64H84V114H78V74H70V114H64V74H56V114H50V74H42V114H36z"/><path class="c" d="M53 12h14l-4 7h-6z"/>'],
+ ['Wheelbarrow',33,'Wed','moving mulch, gravel and bricks','<path class="a" d="M70 66h8v38h-8zM32 70 114 50V58L38 79z"/><circle class="a" cx="26" cy="90" r="16"/><path class="b" d="M10 32H90L76 70H34z"/><circle class="c" cx="26" cy="90" r="6"/>'],
+ ['Hedge shears',20,'','tidying hedges before they win','<path class="a" d="M55 66 42 6Q58 14 66 60zM65 66 78 6Q62 14 54 60z"/><path class="b" d="M54 60 64 64 44 115 33 111zM66 60 56 64 76 115 87 111z"/><circle class="c" cx="60" cy="62" r="4"/>'],
+ ['Axe',15,'','splitting firewood','<rect class="b" x="56" y="10" width="11" height="104" rx="4"/><path class="a" d="M72 20H54Q36 22 24 10 16 34 25 60 38 45 54 47H72z"/>'],
+ ['Pipe wrench',17,'','stubborn fittings under the sink','<path class="b" d="M51 50H69V106Q69 114 60 114 51 114 51 106z"/><path class="a" d="M46 54V20Q46 8 60 8H90V21H66V32H88V43H74V54z"/><circle class="c" cx="60" cy="104" r="4"/>'],
+ ['Pressure washer',42,'Sat','decks, driveways and siding','<path class="a" d="M36 46V10H84V46H76V18H44V46z"/><rect class="b" x="30" y="42" width="60" height="52" rx="7"/><circle class="a" cx="38" cy="98" r="14"/><circle class="a" cx="82" cy="98" r="14"/><path class="c" d="M42 54h36v5H42zM42 64h36v5H42z"/><circle class="c" cx="38" cy="98" r="5"/><circle class="c" cx="82" cy="98" r="5"/>'],
+ ['Shop vacuum',36,'','sawdust, puddles and car seats','<path class="a" d="M84 50H102Q113 50 113 61V110H104V62Q104 59 101 59H84z"/><circle class="a" cx="34" cy="102" r="9"/><circle class="a" cx="80" cy="102" r="9"/><path class="b" d="M24 46H90L86 98H28z"/><path class="a" d="M22 46Q22 18 57 18 92 18 92 46z"/><path class="c" d="M44 10h26v6H44zM38 62h38v5H38z"/>']
+].map(([name,weeks,back,good,art]) => ({name,weeks,back,good,art}));
+
+$('tools').innerHTML = T.map((t,i) => `<li><button type="button" class="tool${t.back?' out':''}" data-i="${i}" aria-pressed="false"><svg viewBox="0 0 120 120" aria-hidden="true">${t.art}</svg><span class="tag">${t.name}<small>${t.back?'Back '+t.back:'In now'}</small></span></button></li>`).join('');
+$('first').insertAdjacentHTML('beforeend', T.map(t => `<option value="${t.name}">${t.name}${t.back?' (back '+t.back+')':''}</option>`).join(''));
+const buttons = [...document.querySelectorAll('.tool')];
+let current = 0;
+const dayName = {Wed:'Wednesday',Sat:'Saturday'};
+function pick(i){
+  current = i; const t = T[i];
+  buttons.forEach((b,n) => b.setAttribute('aria-pressed', n===i));
+  $('pName').textContent = t.name;
+  $('pState').textContent = t.back ? `On loan, due back ${dayName[t.back]}` : 'In the shed now';
+  $('pMeter').innerHTML = Array.from({length:52},(_,n)=>`<i${n<t.weeks?' class="on"':''}></i>`).join('');
+  $('pWeeks').textContent = `Out ${t.weeks} of 52 weeks last year.`;
+  $('pGood').textContent = ` Good for ${t.good}.`;
+  $('pGo').textContent = t.back ? 'Reserve next' : 'Reserve';
+}
+buttons.forEach((b,i) => b.addEventListener('click', () => pick(i)));
+$('pGo').addEventListener('click', () => { $('first').value = T[current].name; });
+pick(0);
+
+/* Highlighting keeps every tool on its own hook */
+const out = T.filter(t => t.back).length;
+const views = [['All '+T.length,()=>true],[(T.length-out)+' in now',t=>!t.back],[out+' on loan',t=>!!t.back]];
+$('bar').innerHTML = views.map((v,i)=>`<button type="button" aria-pressed="${!i}">${v[0]}</button>`).join('');
+[...$('bar').children].forEach((b,i,all) => b.addEventListener('click', () => {
+  all.forEach(x => x.setAttribute('aria-pressed', x===b));
+  buttons.forEach((el,n) => el.classList.toggle('dim', !views[i][1](T[n])));
+}));
+
+/* Opening hours, drawn on a 9 am to 9 pm scale */
+const open = {Wed:[8,3,'5 to<br>8 pm'],Sat:[0,4,'9 am to<br>1 pm']};
+$('hours').innerHTML = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<li><div class="slot">${open[d]?`<b style="--s:${open[d][0]};--h:${open[d][1]}"><span>${open[d][2]}</span></b>`:''}</div>${d}</li>`).join('');
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = T.find(x => x.name === $('first').value);
+  $('dHead').textContent = `Welcome to the shed, ${$('name').value.trim().split(' ')[0]}`;
+  $('dText').textContent = (t ? (t.back ? `You're next in line for the ${t.name.toLowerCase()}, due back ${dayName[t.back]}. ` : `We'll hold the ${t.name.toLowerCase()} for you until Saturday at 1 pm. `) : '') + 'Bring a photo ID to 14 Alder Lane and we will set up your card.';
+  $('form').hidden = true; $('done').hidden = false; $('done').focus();
+});
+</script>
+</body>
+</html>
