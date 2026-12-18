@@ -52,3 +52,7 @@ To use just one, copy its folder from [`skills/`](skills) into `~/.claude/skills
 I gave AI models the same design briefs, looked at what came back, and noted what matched the phrase in my head and what didn't. Those notes became the rules. Then I compared pages made with and without each definition on a new subject, and picked the one with the definition all three times.
 
 These are still drafts. I've only tested them on landing pages with Claude Opus 5.5, and I knew which page was which when I picked. They describe one person's taste, so if your "minimalist" is different, copy a skill and change the rules.
+
+## License
+
+[MIT](LICENSE). Use, change and share these freely.
